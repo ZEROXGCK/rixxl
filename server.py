@@ -5,9 +5,10 @@
 #   POST   /api/register  {first,last,user,pass,email}  -> สมัครสมาชิก (ได้ token กลับมาเลย)
 #   POST   /api/login     {user,pass}                   -> เข้าสู่ระบบ (ได้ token)
 #   POST   /api/logout                                   -> ออกจากระบบ (ยกเลิก token)
+#   GET    /api/version                                  -> เวอร์ชันของ server.py ที่กำลังรัน (ไม่ต้องล็อกอิน ใช้ให้หน้าเว็บตรวจการอัปเดต)
 #   GET    /api/me                                       -> ข้อมูลโปรไฟล์
 #   GET    /api/data[?since=REV]                         -> ข้อมูลรายได้ (304 ถ้าไม่มีอะไรเปลี่ยน)
-#   PUT    /api/data                                     -> บันทึกข้อมูลรายได้
+#   PUT    /api/data                                     -> บันทึกข้อมูลรายได้ {S,R,F}  (F = บันทึกค่าน้ำมัน ไม่บังคับ)
 #   GET    /api/users, DELETE /api/users                 -> เฉพาะแอดมิน
 #   GET    /api/admin/all                                -> เฉพาะแอดมิน: ข้อมูลทุกบัญชี (โปรไฟล์ + การตั้งค่า + รายการทั้งหมด)
 #   GET    /api/slips[?id=ไฟล์]                          -> รายการสลิปเงิน (หรือรายละเอียดของไฟล์เดียว)
@@ -32,6 +33,16 @@ ADMIN = os.environ.get('RIDER_ADMIN', '').strip()
 ADMIN_PASS = os.environ.get('RIDER_ADMIN_PASS', '')
 MAX_USERS = int(os.environ.get('RIDER_MAX_USERS', '100'))
 PORT = int(os.environ.get('RIDER_PORT', '8998'))
+def _self_version():
+    """ลายนิ้วมือของไฟล์ server.py ที่รันอยู่ (เปลี่ยนเมื่อมีการอัปเดตโค้ด)"""
+    try:
+        with open(os.path.abspath(__file__), 'rb') as f:
+            return hashlib.sha256(f.read()).hexdigest()[:12]
+    except Exception:
+        return ''
+
+
+VERSION = _self_version()
 TOKEN_TTL = 30 * 86400
 MAX_TOKENS = 10
 
@@ -768,6 +779,51 @@ class H(BaseHTTPRequestHandler):
             save(r[0], r[1])
         self.send(200)
 
+    # ---------- จัดการบัญชีตัวเอง ----------
+    def account(self, act):
+        a = self.auth()
+        if not a:
+            return
+        d, c = self.read_json(10_000)
+        if d is None:
+            return self.send(c, err('bad_request'))
+        if self.adm:   # บัญชีแอดมินตั้งค่าผ่านตัวแปรของเซิร์ฟเวอร์
+            return self.send(403, err('admin'))
+        p, now = a[0], time.time()
+        with LOCK:
+            acc = load(p)
+            if not acc:
+                return self.send(401, err('auth'))
+            uk = acc.get('name', '').lower()
+            if len(recent(uf, uk, 600)) >= 10:
+                return self.send(429, err('too_many'))
+            pw = str(d.get('pass', ''))
+            if len(pw) > 100 or not hmac.compare_digest(pw_hash(pw, acc['salt']), acc['hash']):
+                uf[uk].append(now)
+                return self.send(403, err('bad_pass'))
+            if act == 'password':
+                new = str(d.get('new', ''))
+                if not 8 <= len(new) <= 100:
+                    return self.send(400, err('invalid'))
+                acc['salt'] = secrets.token_hex(16)
+                acc['hash'] = pw_hash(new, acc['salt'])
+                mine = th(self.headers.get('Authorization', '')[7:].strip())
+                acc['tok'] = {h: e for h, e in (acc.get('tok') or {}).items() if h == mine}  # อุปกรณ์อื่นต้องล็อกอินใหม่
+            elif act == 'profile':
+                first, last, email = (str(d.get(k, '')).strip() for k in ('first', 'last', 'email'))
+                if not (NAME_RE.fullmatch(first) and NAME_RE.fullmatch(last) and len(email) <= 120 and EMAIL_RE.fullmatch(email)):
+                    return self.send(400, err('invalid'))
+                if email.lower() != acc.get('email', '').lower() and email_taken(email):
+                    return self.send(409, err('email_taken'))
+                acc.update(first_name=first, last_name=last, email=email)
+            else:
+                for q in (p, p + '.bak', slip_path(os.path.basename(p)[:-5])):
+                    if os.path.exists(q):
+                        os.remove(q)
+                return self.send(200)
+            save(p, acc)
+        self.send(200, json.dumps(profile(acc), ensure_ascii=False).encode())
+
     # ---------- สลิปเงิน ----------
     def slips_get(self, p):
         key = os.path.basename(p)[:-5]
@@ -850,10 +906,13 @@ class H(BaseHTTPRequestHandler):
         if r == '/api/login': return self.do_login()
         if r == '/api/logout': return self.do_logout()
         if r == '/api/slips/sync': return self.slips_sync()
+        if r in ('/api/password', '/api/profile', '/api/delete-account'): return self.account(r[5:])
         self.send(404)
 
     def do_GET(self):
         r = self.route()
+        if r == '/api/version':
+            return self.send(200, json.dumps({'server': VERSION}).encode())
         if r not in ('/api/data', '/api/users', '/api/me', '/api/admin/all', '/api/slips'):
             return self.send(404)
         a = self.auth()
@@ -908,9 +967,16 @@ class H(BaseHTTPRequestHandler):
             return self.send(c, err('bad_request'))
         if not isinstance(obj.get('R'), list) or len(obj['R']) > 50000 or not isinstance(obj.get('S', {}), dict):
             return self.send(400, err('bad_request'))
+        if 'F' in obj and (not isinstance(obj['F'], list) or len(obj['F']) > 50000):
+            return self.send(400, err('bad_request'))
         with LOCK:
             p = a[0]
-            acc = load(p) or a[1]  # โหลดซ้ำกันชนกับคำขออื่น
+            acc = load(p)  # โหลดซ้ำกันชนกับคำขออื่น
+            if not acc:  # บัญชีถูกลบไปแล้ว ห้ามสร้างกลับมา
+                return self.send(401, err('auth'))
+            old_f = (acc.get('data') or {}).get('F')
+            if 'F' not in obj and isinstance(old_f, list):  # หน้าเว็บเวอร์ชันเก่าที่ไม่รู้จัก F ต้องไม่ลบบันทึกค่าน้ำมัน
+                obj['F'] = old_f
             acc['data'] = obj
             acc['last'] = int(time.time())
             acc['rev'] = int(acc.get('rev', 0)) + 1

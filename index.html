@@ -935,7 +935,13 @@ async function ghCheck(manual){
     if(diff.length&&!manual)toast('ไฟล์บน GitHub ต่างจากที่ติดตั้ง ดูที่หน้าตั้งค่า');
   }catch(e){show('GitHub: ตรวจไม่ได้')}
 }
-$('sup').addEventListener('click',()=>ghCheck(true));
+$('sup').onclick=async()=>{   // ปุ่มเดียว: ตรวจหน้าเว็บบนเซิร์ฟเวอร์ แล้วต่อด้วย GitHub
+  await checkUpdate(true);
+  if(!ADM)return;
+  $('gh-st').textContent='GitHub: กำลังตรวจ…';
+  await ghCheck(true);
+  if($('upd').hidden){const t=$('gh-st').textContent;toast(t,t.includes('✓')?'ok':'err')}
+};
 setTimeout(ghCheck,5000);setInterval(ghCheck,36e5);
 
 function render(flash){
