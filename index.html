@@ -729,7 +729,7 @@ async function pull(manual,first){
       const x=await r.json(),v=r.headers.get('X-Rev');
       if(!dirty()){REV=v==null?0:+v;changed=applyRemote(x,first);ok=true}
     }
-    if(r.status===304||r.ok){SYNC=1;LAST=Date.now();const a=r.headers.get('X-Admin')==='1';if(a!==ADM||first){ADM=a;loadUsers()}}else SYNC=2;
+    if(r.status===304||r.ok){SYNC=1;LAST=Date.now();const a=r.headers.get('X-Admin')==='1';if(a!==ADM||first){ADM=a;drawMe();loadUsers()}}else SYNC=2;
   }catch(e){SYNC=2}
   busy=false;spin(false);stat();
   if(changed&&!first)toast('อัปเดตข้อมูลล่าสุดแล้ว','ok');
@@ -918,17 +918,30 @@ $('svc-s').onclick=()=>{setEx('svc',{every:Math.max(0,+$('svc-e').value||0),last
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ---------- เทียบกับไฟล์บน GitHub (เฉพาะแอดมิน) ---------- */
+function sha256(u){   // crypto.subtle ใช้ไม่ได้บน http จึงคำนวณเอง
+  const K=[],H=[],fr=x=>(x%1*4294967296)|0,rot=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let n=2;K.length<64;n++){let p=true;for(let d=2;d*d<=n;d++)if(n%d===0)p=false;if(p){if(H.length<8)H.push(fr(Math.sqrt(n)));K.push(fr(Math.cbrt(n)))}}
+  const len=((u.length+72)>>>6)<<6,m=new Uint8Array(len),v=new DataView(m.buffer),w=new Int32Array(64);
+  m.set(u);m[u.length]=128;v.setUint32(len-4,u.length*8);
+  for(let o=0;o<len;o+=64){
+    for(let i=0;i<64;i++){if(i<16)w[i]=v.getInt32(o+i*4);else{const x=w[i-15],y=w[i-2];w[i]=(w[i-16]+(rot(x,7)^rot(x,18)^(x>>>3))+w[i-7]+(rot(y,17)^rot(y,19)^(y>>>10)))|0}}
+    let [a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const t=(h+(rot(e,6)^rot(e,11)^rot(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0,z=((rot(a,2)^rot(a,13)^rot(a,22))+((a&b)^(a&c)^(b&c)))|0;h=g;g=f;f=e;e=(d+t)|0;d=c;c=b;b=a;a=(t+z)|0}
+    [a,b,c,d,e,f,g,h].forEach((x,i)=>H[i]=(H[i]+x)|0);
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
 async function ghCheck(manual){
   if(!TOK||!ADM)return;
   const show=t=>$('gh-st').textContent=t;
   try{
     const r=await call('GET','ghupdate'),j=r.ok?await r.json():null;
-    if(!j||j.error)return show('GitHub: ตรวจไม่ได้'+(j?' ('+j.error+')':''));
+    if(!j||j.error)return show('GitHub: ตรวจไม่ได้'+(j?' ('+j.error+')':' (HTTP '+r.status+')'));
     const diff=[];
     if(j.server&&j.server!==j.mine)diff.push('server.py');
     if(j.index){
       const b=await(await fetch('index.html',{cache:'no-store'})).arrayBuffer();
-      const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
+      const h=sha256(new Uint8Array(b)).slice(0,12);
       if(h!==j.index)diff.push('index.html');
     }
     show(diff.length?'GitHub: ไฟล์ต่างจากที่ติดตั้ง ('+diff.join(', ')+')':'GitHub: ตรงกับที่ติดตั้ง ✓');
