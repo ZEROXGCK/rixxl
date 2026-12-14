@@ -65,8 +65,8 @@ button,input,select{font:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:480px){.live .lu{display:none}.brand small{display:none}}
 
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100vw - 24px));display:grid;grid-template-columns:repeat(3,1fr);padding:5px;background:rgba(14,20,42,.78);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--edge2);border-radius:24px;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:20}
-nav::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:19px;background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#cf9f3f);box-shadow:0 6px 22px rgba(232,196,106,.35);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+nav{--n:4;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100vw - 24px));display:grid;grid-template-columns:repeat(var(--n),1fr);padding:5px;background:rgba(14,20,42,.78);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--edge2);border-radius:24px;box-shadow:0 18px 44px rgba(0,0,0,.55);z-index:20}
+nav::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/var(--n));border-radius:19px;background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,#cf9f3f);box-shadow:0 6px 22px rgba(232,196,106,.35);transition:transform .35s cubic-bezier(.4,0,.2,1)}
 nav:has(button:nth-child(2).on)::before{transform:translateX(100%)}
 nav:has(button:nth-child(3).on)::before{transform:translateX(200%)}
 nav button{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border:0;border-radius:19px;background:none;color:var(--mut);font-weight:500;cursor:pointer;transition:color .25s}
@@ -74,12 +74,12 @@ nav button.on{color:#1b1404;font-weight:700}
 @media(min-width:900px){nav{position:relative;left:auto;bottom:auto;transform:none;width:380px}}
 @media(prefers-reduced-motion:reduce){nav::before{transition:none}}
 /* แถบเมนู 4 ปุ่ม (มีแท็บแอดมิน) และตอนอยู่หน้าที่ไม่มีในแถบ เช่น สลิปเงิน */
-nav:has(#nadm:not([hidden])){grid-template-columns:repeat(4,1fr)}
-nav:has(#nadm:not([hidden]))::before{width:calc((100% - 10px)/4)}
-nav:has(#nadm:not([hidden])) button{gap:5px;padding:0 2px;font-size:13.5px}
+nav:has(#nadm:not([hidden])){--n:5}
+nav:has(#nadm:not([hidden])) button{gap:4px;padding:0 2px;font-size:12.5px}
 nav:has(button:nth-child(4).on)::before{transform:translateX(300%)}
+nav:has(button:nth-child(5).on)::before{transform:translateX(400%)}
 nav:not(:has(button.on))::before{opacity:0}
-@media(min-width:900px){nav:has(#nadm:not([hidden])){width:460px}}
+@media(min-width:900px){nav:has(#nadm:not([hidden])){width:520px}}
 
 main{max-width:980px;margin:0 auto;padding:6px 16px 0}
 #p-set{max-width:680px;margin:0 auto}
@@ -230,6 +230,9 @@ dialog[open]{animation:pop .2s ease-out}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);max-width:calc(100vw - 32px);background:rgba(16,22,46,.92);border:1px solid var(--edge2);backdrop-filter:blur(14px);color:var(--ink);padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:80;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.5)}
 #toast.on{opacity:1;transform:translateX(-50%)}
 #toast.ok{border-color:rgba(56,225,198,.55);box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 24px rgba(56,225,198,.2)}
+#undo{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;white-space:nowrap;background:#10162e;color:var(--ink);border:1px solid var(--edge2);padding:8px 8px 8px 18px;border-radius:99px;z-index:81}
+#undo[hidden]{display:none}
+.ch{display:block;width:100%;height:auto;color:#38e1c6}.ch text{fill:var(--ink);font-size:9px;opacity:.7}
 #toast.err{border-color:rgba(255,95,118,.55)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -322,7 +325,25 @@ details.sr pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:v
 .ur .x{flex:none;width:46px;height:46px;border-radius:14px;border:1px solid var(--edge);background:rgba(255,255,255,.05);color:#ff98a8;font-size:18px;cursor:pointer}
 details.sr summary{font-size:14px}
 details.sr pre{font-size:12.5px;line-height:1.6}
+
+/* ---------- ดึงลงเพื่อรีเฟรชเว็บไซต์ ---------- */
+html{overscroll-behavior-y:contain}
+#ptr{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;z-index:60;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:rgba(14,20,42,.94);border:1px solid var(--edge2);color:var(--gold2);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);transform:translateY(-70px);opacity:0;pointer-events:none}
+#ptr .i{width:20px;height:20px}
+#ptr.go .i{animation:spin .8s linear infinite}
+#ptr.rdy{border-color:var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 18px rgba(232,196,106,.4)}
+/* ---------- แถบแจ้งเว็บไซต์มีเวอร์ชันใหม่ ---------- */
+#upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:70;width:min(440px,calc(100vw - 24px));display:flex;align-items:center;gap:8px;padding:10px 10px 10px 16px;border-radius:18px;background:rgba(14,20,42,.95);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--gold);box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 22px rgba(232,196,106,.25);animation:fade .35s ease-out}
+#upd span{flex:1;min-width:0;font-size:13.5px;line-height:1.35}
+#upd span small{display:block;color:var(--mut);font-size:12px}
+#upd button{border:0;border-radius:12px;padding:9px 13px;font-weight:600;cursor:pointer;white-space:nowrap}
+#upd .go{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1404}
+#upd .lt{background:rgba(255,255,255,.08);color:var(--ink)}
+/* ---------- ค่าน้ำมัน ---------- */
+.neg{color:var(--r)!important}
 </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body class="intro">
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -366,6 +387,7 @@ details.sr pre{font-size:12.5px;line-height:1.6}
   <nav>
     <button data-p="home" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>หน้าแรก</button>
     <button data-p="yr"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>สรุปปี</button>
+    <button data-p="fuel"><svg class="i" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 012-2h6a2 2 0 012 2v16"/><path d="M4 21h12M7 8h6"/><path d="M15 9h2a2 2 0 012 2v5a1.5 1.5 0 003 0V8l-3-3"/></svg>น้ำมัน</button>
     <button data-p="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>ตั้งค่า</button>
     <button data-p="adm" id="nadm" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>แอดมิน</button>
   </nav>
@@ -384,7 +406,13 @@ details.sr pre{font-size:12.5px;line-height:1.6}
   </div>
   <button class="btn alt blk" id="gslip" style="margin:0 0 16px">ดูสลิปเงิน</button>
   <div class="cols">
-    <div class="card"><h2>บันทึกบิลประจำวัน</h2><div class="cb">
+    <div class="card"><h2>เป้าและรอบเงินออก</h2><div class="cb">
+    <p id="goal" style="margin:0 0 6px"></p><progress id="goal-bar" max="100" value="0" style="width:100%;accent-color:#38e1c6"></progress>
+    <p id="svc-home" style="margin:10px 0 0;color:#ffb454"></p>
+    <p id="nextpay" style="margin:10px 0"></p><button class="btn alt blk" id="ics" hidden>เพิ่มวันเงินออกลงปฏิทิน</button>
+  </div></div>
+  <div class="card"><h2>สุทธิรายวัน<small>ตามวันที่ของบิล</small></h2><div class="cb" id="ch-d"></div></div>
+  <div class="card"><h2>บันทึกบิลประจำวัน</h2><div class="cb">
       <div class="row">
         <label>วันที่<input type="date" id="d"></label>
         <label>จำนวนบิล<input type="number" id="n" min="1" inputmode="numeric" placeholder="เช่น 12"></label>
@@ -420,12 +448,64 @@ details.sr pre{font-size:12.5px;line-height:1.6}
       <div><span>เฉลี่ยต่อเดือน (สุทธิ)</span><b id="y-a"></b></div>
     </div>
   </div>
+  <div class="card"><h2>สุทธิรายเดือน</h2><div class="cb" id="ch-m"></div></div>
   <div class="card"><h2>สรุปรายเดือน<small>ตามวันที่ของบิล · แตะแถวเพื่อเปิดเดือนนั้น</small></h2>
     <div class="tw"><table>
-      <thead><tr><th>เดือน</th><th>บิล</th><th>ก่อนหักภาษี</th><th>ภาษี</th><th>สุทธิ</th><th style="text-align:left">สัดส่วน</th></tr></thead>
+      <thead><tr><th>เดือน</th><th>บิล</th><th>ก่อนหักภาษี</th><th>ภาษี</th><th>สุทธิ</th><th>ค่าน้ำมัน</th><th>อื่น ๆ</th><th>เหลือจริง</th><th style="text-align:left">สัดส่วน</th></tr></thead>
       <tbody id="yrows"></tbody><tfoot id="yfoot"></tfoot>
     </table></div>
   </div>
+  <div class="card"><h2>สรุปภาษีและส่งออก<small>นับตามวันเงินออก</small></h2><div class="cb">
+    <p id="taxsum" style="margin:0 0 10px"></p>
+    <button class="btn alt blk" id="x-tax">ดาวน์โหลดสรุปภาษี (CSV)</button>
+    <button class="btn alt blk" id="x-all">ดาวน์โหลดบิลและค่าน้ำมันทั้งปี (CSV)</button>
+    <div class="hint">เป็นยอดคำนวณจากการตั้งค่า ก่อนยื่นภาษีให้เทียบกับหนังสือรับรองหัก ณ ที่จ่าย (50 ทวิ)</div>
+  </div></div>
+</section>
+
+<section id="p-fuel" hidden>
+  <div class="hero rim">
+    <div class="mnav"><button class="ic" id="fu-pm" aria-label="เดือนก่อนหน้า">‹</button><div class="mw"><span id="fu-label"></span><input type="month" id="fu-mon" aria-label="เลือกเดือน"></div><button class="ic" id="fu-nm" aria-label="เดือนถัดไป">›</button></div>
+    <small>ค่าน้ำมันรวมเดือนนี้</small><div class="big" id="fu-tot"></div>
+    <div class="chips">
+      <div><span>จำนวนครั้งที่เติม</span><b id="fu-cnt"></b></div>
+      <div><span>ปริมาณน้ำมันรวม</span><b id="fu-lit"></b></div>
+      <div><span>ราคาเฉลี่ยต่อลิตร</span><b id="fu-avg"></b></div>
+      <div><span>รายได้สุทธิหลังหักค่าน้ำมัน</span><b id="fu-net"></b></div>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="card"><h2>บันทึกค่าน้ำมัน</h2><div class="cb">
+      <div class="row">
+        <label>วันที่<input type="date" id="fu-d"></label>
+        <label>จำนวนเงิน (บาท)<input type="number" id="fu-a" min="0" step="0.01" inputmode="decimal" placeholder="เช่น 150"></label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label>ลิตร (ไม่บังคับ)<input type="number" id="fu-l" min="0" step="0.01" inputmode="decimal" placeholder="เช่น 4.5"></label>
+        <label>เลขไมล์ (ไม่บังคับ)<input type="number" id="fu-o" min="0" inputmode="numeric" placeholder="เช่น 25400"></label>
+      </div>
+      <label style="margin-top:12px">ปั๊ม / หมายเหตุ (ไม่บังคับ)<input type="text" id="fu-n" maxlength="30" autocomplete="off" placeholder="เช่น ปตท."></label>
+      <div class="hint" id="fu-pv"></div>
+      <button class="btn blk" id="fu-save">บันทึก</button>
+    </div></div>
+    <div class="card"><h2>รายการค่าน้ำมัน<small>เรียงจากล่าสุด · เดือนที่เลือกด้านบน</small></h2>
+      <div class="tw tall"><table>
+        <thead><tr><th>วันที่</th><th>เงิน</th><th>ลิตร</th><th>฿/ลิตร</th><th>ไมล์</th><th></th></tr></thead>
+        <tbody id="fu-rows"></tbody><tfoot id="fu-foot"></tfoot>
+      </table></div>
+    </div>
+  </div>
+  <div class="card"><h2>เตือนเปลี่ยนน้ำมันเครื่อง</h2><div class="cb">
+    <p id="svc-t" style="margin:0 0 10px"></p>
+    <div class="row"><label>เปลี่ยนทุก (กม.)<input type="number" id="svc-e" min="0" inputmode="numeric"></label><label>เปลี่ยนล่าสุดที่เลขไมล์<input type="number" id="svc-l" min="0" inputmode="numeric"></label></div>
+    <button class="btn alt blk" id="svc-s">บันทึกการเตือน</button>
+  </div></div>
+  <div class="card"><h2>ค่าใช้จ่ายอื่น<small>เดือนที่เลือก</small></h2><div class="cb">
+    <div class="row"><label>วันที่<input type="date" id="ex-d"></label><label>จำนวนเงิน (บาท)<input type="number" id="ex-a" min="0" step="0.01" inputmode="decimal"></label></div>
+    <label style="margin-top:12px">รายการ<input type="text" id="ex-n" maxlength="30" placeholder="ค่าซ่อม ค่าโทรศัพท์"></label>
+    <button class="btn blk" id="ex-add">บันทึกค่าใช้จ่าย</button>
+    <p id="ex-sum"></p><div class="tw"><table><tbody id="ex-rows"></tbody></table></div>
+  </div></div>
 </section>
 
 <section id="p-set" hidden>
@@ -442,6 +522,7 @@ details.sr pre{font-size:12.5px;line-height:1.6}
     <div class="row">
       <label>อัตราภาษี (%)<input type="number" step="0.1" min="0" data-s="pct"></label>
       <label>หักเมื่อยอดรอบนั้นตั้งแต่ (บาท)<input type="number" min="0" data-s="min"></label>
+      <label>เป้ารายได้สุทธิต่อเดือน (บาท)<input type="number" min="0" data-s="goal"></label>
     </div>
     <div class="hint">ใส่ 0 เพื่อหักทุกรอบ หรือใส่ 1000 เพื่อหักเฉพาะรอบที่ยอดตั้งแต่ 1,000 บาทขึ้นไป</div>
   </div></div>
@@ -457,6 +538,14 @@ details.sr pre{font-size:12.5px;line-height:1.6}
   <div class="card"><h2>บัญชีของฉัน<small id="sst"></small></h2><div class="cb">
     <div class="me" id="me"></div>
     <button class="btn alt blk" id="ssy">รีเฟรชข้อมูลตอนนี้</button>
+    <button class="btn alt blk" id="sre">รีเฟรชเว็บไซต์ (โหลดหน้าใหม่)</button>
+    <div class="hint" style="margin:0 0 10px">บนมือถือ ดึงหน้าจอลงจากด้านบนสุดเพื่อรีเฟรชเว็บไซต์ได้เช่นกัน</div>
+    <button class="btn alt blk" id="sup">ตรวจสอบอัปเดตเว็บไซต์</button>
+    <div class="hint" id="sup-st" style="margin:0 0 10px">ตรวจอัตโนมัติทุก 1 นาที</div>
+    <div class="hint" id="gh-st" style="margin:0 0 10px"></div>
+    <div id="acbtns"><button class="btn alt blk" data-ac="profile">แก้โปรไฟล์</button>
+    <button class="btn alt blk" data-ac="password">เปลี่ยนรหัสผ่าน</button>
+    <button class="btn alt blk" data-ac="delete-account">ลบบัญชีของฉัน</button></div>
     <button class="btn dng blk" id="slo">ออกจากระบบ</button>
   </div></div>
 
@@ -530,13 +619,38 @@ details.sr pre{font-size:12.5px;line-height:1.6}
   <label style="margin-top:12px">ราคาบิล<select id="epr"></select></label>
   <div class="btns"><button class="btn dng" id="edel">ลบ</button><button class="btn alt" data-c>ยกเลิก</button><button class="btn" id="esave">บันทึก</button></div>
 </div></dialog>
+<dialog id="dFuel"><div class="dc"><h3>แก้ไขค่าน้ำมัน</h3><p>ปรับวันที่ จำนวนเงิน ลิตร หรือเลขไมล์</p>
+  <div class="row"><label>วันที่<input type="date" id="eu-d"></label><label>จำนวนเงิน (บาท)<input type="number" id="eu-a" min="0" step="0.01" inputmode="decimal"></label></div>
+  <div class="row" style="margin-top:12px"><label>ลิตร<input type="number" id="eu-l" min="0" step="0.01" inputmode="decimal"></label><label>เลขไมล์<input type="number" id="eu-o" min="0" inputmode="numeric"></label></div>
+  <label style="margin-top:12px">ปั๊ม / หมายเหตุ<input type="text" id="eu-n" maxlength="30" autocomplete="off"></label>
+  <div class="btns"><button class="btn dng" id="eu-del">ลบ</button><button class="btn alt" data-c>ยกเลิก</button><button class="btn" id="eu-save">บันทึก</button></div>
+</div></dialog>
+<dialog id="dAc"><div class="dc"><h3 id="ac-h"></h3><p id="ac-p"></p>
+  <div id="ac-f"></div>
+  <div class="btns"><button class="btn alt" data-c>ยกเลิก</button><button class="btn" id="ac-ok"></button></div>
+</div></dialog>
 <dialog id="dAsk"><div class="dc"><h3>ยืนยันการทำรายการ</h3><p id="am"></p>
   <div class="btns"><button class="btn alt" data-c>ยกเลิก</button><button class="btn dg" id="aok">ยืนยัน</button></div>
 </div></dialog>
+<div id="upd" role="alert" hidden><span><b>มีเวอร์ชันใหม่ของเว็บไซต์</b><small>กด “อัปเดตเลย” เพื่อโหลดหน้าใหม่ (ข้อมูลไม่หาย)</small></span><button class="go" id="upd-go">อัปเดตเลย</button><button class="lt" id="upd-lt">ภายหลัง</button></div>
+<div id="ptr" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg></div>
+<div id="undo" role="status" hidden>ลบแล้ว <button class="btn alt" id="undo-b">เลิกทำ</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* ================= ข้อมูลและสถานะ ================= */
+/* ลายนิ้วมือของหน้าเว็บ (สไตล์ + สคริปต์ + id + ข้อความ) ใช้เทียบกับไฟล์ล่าสุดบนเซิร์ฟเวอร์ — จับค่าตอนสคริปต์เริ่มรัน */
+const cyrb=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0,c;i<s.length;i++){c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);
+  return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const pageFp=d=>{
+  const code=[...d.querySelectorAll('style,script')].map(e=>e.textContent).join('\u0001');
+  const ids=[...d.querySelectorAll('[id]')].map(e=>e.id).join(',');
+  let txt='';const w=d.createTreeWalker(d.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('noscript,script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  while(w.nextNode())txt+=w.currentNode.nodeValue;
+  return cyrb(code)+'.'+cyrb(ids)+'.'+cyrb(txt.replace(/\s+/g,' ').trim());
+};
+const BOOT=pageFp(document);
 const K='rider7v1',POLL=10000;
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -562,11 +676,13 @@ function normS(x){
   return s;
 }
 const normR=r=>({id:r.id,d:r.d,n:+r.n||0,pid:r.pid,rt:r.rt});
-let S=normS(),R=[];
-try{const x=JSON.parse(localStorage.getItem(K));if(x){S=normS(x.S);R=(x.R||[]).map(normR)}}catch(e){}
+const normF=f=>({id:f.id,d:String(f.d||''),a:Math.max(0,+f.a||0),l:Math.max(0,+f.l||0),o:Math.max(0,Math.floor(+f.o)||0),n:String(f.n||'').slice(0,30)});
+let S=normS(),R=[],F=[];
+try{const x=JSON.parse(localStorage.getItem(K));if(x){S=normS(x.S);R=(x.R||[]).map(normR);F=(Array.isArray(x.F)?x.F:[]).map(normF)}}catch(e){}
 const core=()=>R.map(r=>({id:r.id,d:r.d,n:r.n,pid:r.pid,rt:r.rt}));
-const sig=()=>JSON.stringify({S,R:core()});
-const cache=()=>{try{localStorage.setItem(K,JSON.stringify({S,R:core()}))}catch(e){toast('บันทึกลงเบราว์เซอร์ไม่ได้','err')}};
+const fcore=()=>F.map(f=>({id:f.id,d:f.d,a:f.a,l:f.l,o:f.o,n:f.n}));
+const sig=()=>JSON.stringify({S,R:core(),F:fcore()});
+const cache=()=>{try{localStorage.setItem(K,JSON.stringify({S,R:core(),F:fcore()}))}catch(e){toast('บันทึกลงเบราว์เซอร์ไม่ได้','err')}};
 
 let G={},cur=today().slice(0,7),YR=+today().slice(0,4),TD=today(),PAYALL=false,UL=[];
 let TOK='',ME=null,ADM=false;
@@ -589,7 +705,7 @@ function push(now){
   const run=async()=>{
     pend=0;inflight=true;
     try{
-      const r=await call('PUT','data',{S,R:core()});
+      const r=await call('PUT','data',{S,R:core(),F:fcore()});
       if(r.status===401){inflight=false;return expire()}
       if(r.ok){const v=r.headers.get('X-Rev');if(v!=null)REV=+v;SYNC=1;LAST=Date.now();setUns(false)}else SYNC=2;
     }catch(e){SYNC=2}
@@ -623,7 +739,7 @@ function applyRemote(x,first){
   const had=sig();
   if(x&&Array.isArray(x.R)){
     const clean=JSON.stringify(D)===JSON.stringify(S);   // ไม่ทับร่างการตั้งค่าที่ผู้ใช้กำลังแก้
-    S=normS(x.S);R=x.R.map(normR);cache();
+    S=normS(x.S);R=x.R.map(normR);F=Array.isArray(x.F)?x.F.map(normF):[];cache();
     clean?fillSet():chk();render();
   }else if(first&&R.length)push(true);                   // บัญชีใหม่ที่ยังว่าง แต่มีข้อมูลในเครื่อง
   return sig()!==had;
@@ -682,13 +798,146 @@ function fillPr(){const el=$('pr'),v=el.value;el.innerHTML=popt(S.prices.some(p=
 function renderYear(){
   const ms=Array.from({length:12},(_,i)=>({m:YR+'-'+pad(i+1),n:0,g:0,t:0,net:0}));
   R.forEach(r=>{if(r.d.startsWith(YR+'-')){const o=ms[+r.d.slice(5,7)-1];o.n+=r.n;o.g+=r.g;o.t+=r.t;o.net+=r.net}});
-  const T=ms.reduce((o,x)=>(o.n+=x.n,o.g+=x.g,o.t+=x.t,o.net+=x.net,o),{n:0,g:0,t:0,net:0});
+  ms.forEach(x=>x.f=F.reduce((s,f)=>f.d.startsWith(x.m)?s+f.a:s,0));
+  ms.forEach(x=>x.o=exSum(x.m));
+  const T=ms.reduce((o,x)=>(o.n+=x.n,o.g+=x.g,o.t+=x.t,o.net+=x.net,o.f+=x.f,o.o+=x.o,o),{n:0,g:0,t:0,net:0,f:0,o:0});
   const act=ms.filter(x=>x.n).length,mx=Math.max(...ms.map(x=>x.net),1);
   $('ylabel').textContent='พ.ศ. '+(YR+543);
   tw('y-net',T.net,bahtF);tw('y-n',T.n,billF);tw('y-g',T.g,bahtF);tw('y-t',T.t,bahtF);tw('y-a',act?T.net/act:0,bahtF);
-  $('yrows').innerHTML=ms.map(x=>`<tr data-m="${x.m}" class="${x.n?'':'e'}"><td>${new Date(YR,+x.m.slice(5)-1,1).toLocaleDateString('th-TH',{month:'long'})}</td><td>${x.n}</td><td>${money(x.g)}</td><td>${money(x.t)}</td><td><b>${money(x.net)}</b></td><td class="bar"><i style="width:${x.net/mx*100}%"></i></td></tr>`).join('');
-  $('yfoot').innerHTML=`<tr><td>รวมทั้งปี</td><td>${T.n}</td><td>${money(T.g)}</td><td>${money(T.t)}</td><td>${money(T.net)}</td><td></td></tr>`;
+  $('ch-m').innerHTML=bars(ms.map(x=>x.net));
+  $('yrows').innerHTML=ms.map(x=>`<tr data-m="${x.m}" class="${x.n||x.f||x.o?'':'e'}"><td>${new Date(YR,+x.m.slice(5)-1,1).toLocaleDateString('th-TH',{month:'long'})}</td><td>${x.n}</td><td>${money(x.g)}</td><td>${money(x.t)}</td><td>${money(x.net)}</td><td>${money(x.f)}</td><td>${money(x.o)}</td><td><b>${money(x.net-x.f-x.o)}</b></td><td class="bar"><i style="width:${x.net/mx*100}%"></i></td></tr>`).join('');
+  $('yfoot').innerHTML=`<tr><td>รวมทั้งปี</td><td>${T.n}</td><td>${money(T.g)}</td><td>${money(T.t)}</td><td>${money(T.net)}</td><td>${money(T.f)}</td><td>${money(T.o)}</td><td>${money(T.net-T.f-T.o)}</td><td></td></tr>`;
+  const x=taxYear().reduce((o,m)=>(o.g+=m.g,o.t+=m.t,o),{g:0,t:0});
+  $('taxsum').innerHTML=`ปี ${YR+543}: เงินได้ก่อนหักภาษี <b>฿${money(x.g)}</b><br>ภาษีหัก ณ ที่จ่ายรวม <b>฿${money(x.t)}</b>`;
 }
+/* ---------- ภาษีและส่งออก CSV ---------- */
+function taxYear(){   // รายเดือนตามวันเงินออก (ถ้าไม่กำหนดใช้วันที่บิล)
+  const ms=Array.from({length:12},(_,i)=>({m:i+1,g:0,t:0,net:0}));
+  R.forEach(r=>{const d=r.pd||r.d;if(d.startsWith(YR+'-')){const o=ms[+d.slice(5,7)-1];o.g+=r.g;o.t+=r.t;o.net+=r.net}});
+  return ms;
+}
+function csv(name,rows){
+  const cell=v=>{if(typeof v==='number')return Math.round(v*100)/100;let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+$('x-tax').onclick=()=>{const ms=taxYear(),s=k=>ms.reduce((a,x)=>a+x[k],0);
+  csv(`tax-${YR+543}.csv`,[['เดือนที่จ่าย','ก่อนหักภาษี','ภาษีหัก ณ ที่จ่าย','สุทธิ'],...ms.map(x=>[x.m,x.g,x.t,x.net]),['รวม',s('g'),s('t'),s('net')]])};
+$('x-all').onclick=()=>{const y=YR+'-';
+  csv(`rider-${YR+543}.csv`,[['ประเภท','วันที่','บิล','ก่อนหักภาษี','ภาษี','สุทธิ','วันเงินออก','ค่าน้ำมัน','ลิตร','เลขไมล์','หมายเหตุ','ค่าใช้จ่ายอื่น'],
+    ...[...R.filter(r=>r.d.startsWith(y)).map(r=>['บิล',r.d,r.n,r.g,r.t,r.net,r.pd||'','','','','']),
+    ...F.filter(f=>f.d.startsWith(y)).map(f=>['น้ำมัน',f.d,'','','','','',f.a,f.l||'',f.o||'',f.n]),
+    ...exs().filter(x=>x.d.startsWith(y)).map(x=>['อื่น ๆ',x.d,'','','','','','','','',x.n,+x.a])].sort((a,b)=>a[1].localeCompare(b[1]))])};
+
+/* ---------- จัดการบัญชี ---------- */
+const AC={profile:['แก้โปรไฟล์','ชื่อและนามสกุลเป็นภาษาอังกฤษ','บันทึก',[['first','ชื่อ'],['last','นามสกุล'],['email','อีเมล','email'],['pass','รหัสผ่านปัจจุบัน','password']]],
+  password:['เปลี่ยนรหัสผ่าน','อุปกรณ์อื่นจะถูกออกจากระบบ','เปลี่ยนรหัสผ่าน',[['pass','รหัสผ่านปัจจุบัน','password'],['new','รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)','password'],['new2','รหัสผ่านใหม่อีกครั้ง','password']]],
+  'delete-account':['ลบบัญชีของฉัน','ข้อมูลรายได้ น้ำมัน และสลิปจะถูกลบถาวร กู้คืนไม่ได้','ลบบัญชีถาวร',[['pass','รหัสผ่านปัจจุบัน','password']]]};
+let acm='';
+document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{
+  acm=b.dataset.ac;const [h,p,ok,fs]=AC[acm];$('ac-h').textContent=h;$('ac-p').textContent=p;$('ac-ok').textContent=ok;
+  $('ac-f').innerHTML=fs.map(([k,l,t])=>`<label style="margin-top:12px">${l}<input type="${t||'text'}" id="ac-${k}" maxlength="${k==='email'?120:100}"></label>`).join('');
+  if(acm==='profile')['first','last','email'].forEach(k=>$('ac-'+k).value=(ME||{})[k]||'');
+  $('dAc').showModal();
+});
+$('ac-ok').onclick=async()=>{
+  const body={};AC[acm][3].forEach(([k])=>body[k]=$('ac-'+k).value);
+  if(acm==='password'&&body.new!==body.new2)return toast('รหัสผ่านใหม่ไม่ตรงกัน','err');
+  if(acm==='password'&&body.new.length<8)return toast('รหัสผ่านใหม่สั้นเกินไป','err');
+  $('ac-ok').disabled=true;
+  try{
+    const r=await call('POST',acm,body);
+    if(r.status===401){$('dAc').close();expire()}
+    else if(!r.ok){const e=(await r.json().catch(()=>({}))).error;
+      toast({bad_pass:'รหัสผ่านปัจจุบันไม่ถูกต้อง',email_taken:'อีเมลนี้ถูกใช้แล้ว',too_many:'ลองผิดหลายครั้ง รอ 10 นาที',invalid:'ข้อมูลไม่ถูกต้อง'}[e]||'ทำรายการไม่ได้ ตรวจว่ารีสตาร์ตเซิร์ฟเวอร์แล้ว','err')}
+    else{
+      $('dAc').close();
+      if(acm==='delete-account'){UNS=false;clearTimeout(pend);pend=0;TOK='';ME=null;R=[];F=[];S=normS();
+        try{['rider7tok','rider7me','rider7owner'].forEach(k=>localStorage.removeItem(k));cache()}catch(e){}
+        location.reload();return}
+      if(acm==='profile'){ME=await r.json();try{localStorage.setItem('rider7me',JSON.stringify(ME))}catch(e){}drawMe()}
+      toast('✓ บันทึกแล้ว','ok');
+    }
+  }catch(e){toast('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้','err')}
+  $('ac-ok').disabled=false;
+};
+
+let UF=null,ut=0;
+function undo(fn){const who=ME&&ME.user;UF=()=>{if((ME&&ME.user)===who){fn();persist();render();toast('✓ กู้คืนแล้ว','ok')}};$('undo').hidden=false;clearTimeout(ut);ut=setTimeout(()=>$('undo').hidden=true,7000)}
+$('undo-b').onclick=()=>{$('undo').hidden=true;clearTimeout(ut);if(UF)UF();UF=null};
+function bars(v){   // กราฟแท่ง: ค่าตามลำดับ 1..n
+  const mx=Math.max(...v,1),w=320/v.length;
+  return `<svg class="ch" viewBox="0 0 320 122" role="img" aria-label="กราฟรายได้ สูงสุด ${money(mx)} บาท"><text x="0" y="9">สูงสุด ฿${money(mx)}</text>`+v.map((n,i)=>{const h=n/mx*94;return `<rect x="${i*w+1}" y="${108-h}" width="${w-2}" height="${h}" rx="1.5" fill="currentColor"><title>${i+1}: ฿${money(n)}</title></rect>`+(v.length<13||i%5===0?`<text x="${i*w+w/2}" y="120" text-anchor="middle">${i+1}</text>`:'')}).join('')+'</svg>';
+}
+let NP=null;
+function renderGoal(net){
+  const [y,m]=cur.split('-').map(Number),d=Array(new Date(y,m,0).getDate()).fill(0);
+  R.forEach(r=>{if(r.d.startsWith(cur))d[+r.d.slice(8)-1]+=r.net});$('ch-d').innerHTML=bars(d);
+  const g=+S.goal||0,per=S.rate*(S.tax?1-S.pct/100:1),left=g-net;
+  $('goal-bar').hidden=!g;$('goal-bar').value=g?Math.min(100,net/g*100):0;
+  $('goal').textContent=!g?'ตั้งเป้ารายได้รายเดือนได้ที่หน้าตั้งค่า':left<=0?`ถึงเป้า ฿${money(g)} แล้ว`:`เป้า ฿${money(g)} ได้ ${Math.floor(net/g*100)}% เหลือ ฿${money(left)}`+(per>0?` (ประมาณ ${Math.ceil(left/per).toLocaleString('th-TH')} บิล)`:'');
+  NP=Object.values(G).filter(x=>x.pd&&x.pd>=today()).sort((a,b)=>a.pd.localeCompare(b.pd))[0]||null;
+  const n=NP?Math.round((new Date(NP.pd)-new Date(today()))/864e5):0;
+  $('nextpay').textContent=NP?`เงินออก${n?'ในอีก '+n+' วัน':'วันนี้'} (${fd(NP.pd)}) ฿${money(NP.net)}`:'ยังไม่มีรอบที่รอจ่าย';
+  $('ics').hidden=!NP;
+}
+$('ics').onclick=()=>{if(!NP)return;
+  const day=NP.pd.replace(/-/g,''),a=document.createElement('a');
+  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//rider//TH','BEGIN:VEVENT','UID:pay-'+day+'@rider','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART;VALUE=DATE:'+day,'SUMMARY:เงินออก ฿'+money(NP.net).replace(/,/g,'\\,'),'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:พรุ่งนี้เงินออก','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='payday-'+NP.pd+'.ics';document.body.appendChild(a);a.click();a.remove();
+};
+
+/* ---------- ค่าใช้จ่ายอื่น + บำรุงรักษา (เก็บใน S จึงซิงก์ได้เลย) ---------- */
+const exs=()=>Array.isArray(S.ex)?S.ex:[];
+const exSum=p=>exs().reduce((t,x)=>String(x.d).startsWith(p)?t+(+x.a||0):t,0);
+function setEx(k,v){S[k]=v;if(D)D[k]=v;persist();render()}
+$('ssave').addEventListener('click',()=>{D.ex=S.ex;D.svc=S.svc},true);   // บันทึกการตั้งค่าต้องไม่ทับข้อมูลนี้
+function renderEx(){
+  const l=exs().filter(x=>String(x.d).startsWith(cur)).sort((a,b)=>b.d.localeCompare(a.d));
+  $('ex-d').value=$('ex-d').value||today();
+  $('ex-rows').innerHTML=l.map(x=>`<tr><td>${fd(x.d)}</td><td>${esc(x.n)}</td><td>${money(+x.a)}</td><td><button class="ib dl" data-id="${esc(x.id)}" aria-label="ลบ">${ID}</button></td></tr>`).join('');
+  const m=R.reduce((t,r)=>r.d.startsWith(cur)?t+r.net:t,0)-F.reduce((t,f)=>f.d.startsWith(cur)?t+f.a:t,0);
+  $('ex-sum').innerHTML=`ค่าใช้จ่ายอื่น <b>฿${money(exSum(cur))}</b><br>เหลือจริงหลังหักน้ำมันและค่าใช้จ่าย <b>฿${money(m-exSum(cur))}</b>`;
+  const v=S.svc||{},odo=Math.max(0,...F.map(f=>f.o||0)),left=v.last+v.every-odo;
+  ['e','l'].forEach(k=>{const i=$('svc-'+k);if(document.activeElement!==i)i.value=(k==='e'?v.every:v.last)??''});
+  const msg=!v.every?'ตั้งระยะและเลขไมล์ครั้งล่าสุดเพื่อรับการเตือน':!odo?'กรอกเลขไมล์ตอนบันทึกค่าน้ำมันเพื่อคำนวณ':left<=0?`ถึงกำหนดเปลี่ยนน้ำมันเครื่องแล้ว (เกิน ${(-left).toLocaleString('th-TH')} กม.)`:`อีก ${left.toLocaleString('th-TH')} กม. ถึงกำหนดเปลี่ยน`;
+  $('svc-t').textContent=msg;
+  return v.every&&odo&&left<=200?msg:'';
+}
+$('ex-add').onclick=()=>{
+  const d=$('ex-d').value,a=+$('ex-a').value,n=$('ex-n').value.trim();
+  if(!d||!(a>0))return toast('กรอกวันที่และจำนวนเงิน');
+  cur=d.slice(0,7);$('ex-a').value=$('ex-n').value='';setEx('ex',[...exs(),{id:String(Date.now()),d,a,n}]);toast('✓ บันทึกแล้ว','ok');
+};
+$('ex-rows').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const x=exs().find(x=>x.id==b.dataset.id);if(!x)return;
+  setEx('ex',exs().filter(y=>y!==x));undo(()=>{if(!exs().some(y=>y.id===x.id)){S.ex=[...exs(),x];if(D)D.ex=S.ex}});
+};
+$('svc-s').onclick=()=>{setEx('svc',{every:Math.max(0,+$('svc-e').value||0),last:Math.max(0,+$('svc-l').value||0)});toast('✓ บันทึกแล้ว','ok')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- เทียบกับไฟล์บน GitHub (เฉพาะแอดมิน) ---------- */
+async function ghCheck(manual){
+  if(!TOK||!ADM)return;
+  const show=t=>$('gh-st').textContent=t;
+  try{
+    const r=await call('GET','ghupdate'),j=r.ok?await r.json():null;
+    if(!j||j.error)return show('GitHub: ตรวจไม่ได้'+(j?' ('+j.error+')':''));
+    const diff=[];
+    if(j.server&&j.server!==j.mine)diff.push('server.py');
+    if(j.index){
+      const b=await(await fetch('index.html',{cache:'no-store'})).arrayBuffer();
+      const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,12);
+      if(h!==j.index)diff.push('index.html');
+    }
+    show(diff.length?'GitHub: ไฟล์ต่างจากที่ติดตั้ง ('+diff.join(', ')+')':'GitHub: ตรงกับที่ติดตั้ง ✓');
+    if(diff.length&&!manual)toast('ไฟล์บน GitHub ต่างจากที่ติดตั้ง ดูที่หน้าตั้งค่า');
+  }catch(e){show('GitHub: ตรวจไม่ได้')}
+}
+$('sup').addEventListener('click',()=>ghCheck(true));
+setTimeout(ghCheck,5000);setInterval(ghCheck,36e5);
+
 function render(flash){
   calc();fillPr();
   $('rt').textContent=S.prices.length>1?`${S.prices.length} ราคา · เริ่มต้น ฿${S.rate}`:'บิลละ ฿'+S.rate;
@@ -726,7 +975,7 @@ function render(flash){
     `<tr><td>${fd(r.d)}</td><td>${r.n}</td><td>${money(r.rate)}<small>${pname(r)}</small></td><td>${money(r.g)}</td><td>${money(r.t)}</td><td>${money(r.net)}</td><td>${r.pd?fd(r.pd):'-'}</td><td><button class="ib" data-a="e" data-id="${r.id}" aria-label="แก้ไข">${IE}</button><button class="ib dl" data-a="d" data-id="${r.id}" aria-label="ลบ">${ID}</button></td></tr>`
   ).join('')||'<tr><td colspan="8" class="mut" style="text-align:center">ยังไม่มีรายการในเดือนนี้ กรอกจำนวนบิลด้านบนแล้วกดบันทึก</td></tr>';
   $('foot').innerHTML=rs.length?`<tr><td>รวม</td><td>${s.n}</td><td></td><td>${money(s.g)}</td><td>${money(s.t)}</td><td>${money(s.net)}</td><td></td><td></td></tr>`:'';
-  renderYear();preview();
+  renderGoal(s.net);$('svc-home').textContent=renderEx();renderYear();preview();renderFuel();
   if(flash)document.querySelectorAll('.hero,#ssumc,#p-home>.card,.cols>.card').forEach(pulse);
 }
 function preview(){
@@ -763,15 +1012,15 @@ $('rows').onclick=e=>{
 };
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  ['home','yr','set','adm','slip'].forEach(k=>$('p-'+k).hidden=b.dataset.p!==k);
-  $('d').value=$('d').value||today();render();
+  ['home','yr','fuel','set','adm','slip'].forEach(k=>$('p-'+k).hidden=b.dataset.p!==k);
+  $('d').value=$('d').value||today();$('fu-d').value=$('fu-d').value||today();render();
   if(b.dataset.p==='set'&&ADM)loadUsers();
   if(b.dataset.p==='adm'&&ADM){AU=null;renderAdm();loadAll()}
   window.scrollTo(0,0);
 });
 let eid=0,okFn=null;
 const ask=(m,l,f)=>{$('am').textContent=m;$('aok').textContent=l;okFn=f;$('dAsk').showModal()};
-const delRec=r=>ask(`ลบรายการวันที่ ${fd(r.d)} จำนวน ${r.n} บิล?`,'ลบ',()=>{R=R.filter(x=>x.id!=r.id);persist();render();toast('ลบแล้ว')});
+const delRec=r=>ask(`ลบรายการวันที่ ${fd(r.d)} จำนวน ${r.n} บิล?`,'ลบ',()=>{R=R.filter(x=>x.id!=r.id);persist();render();undo(()=>{if(!R.some(x=>x.id==r.id))R.push(r)})});
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d)d.close()});
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('aok').onclick=()=>{$('dAsk').close();okFn&&okFn()};
@@ -787,6 +1036,63 @@ $('pall').onclick=()=>{PAYALL=!PAYALL;$('pall').textContent=PAYALL?'ย่อ':'
 $('py').onclick=()=>{YR--;render()};
 $('ny').onclick=()=>{YR++;render()};
 $('yrows').onclick=e=>{const tr=e.target.closest('tr');if(tr&&tr.dataset.m){cur=tr.dataset.m;document.querySelector('nav button[data-p="home"]').click()}};
+
+/* ================= บันทึกค่าน้ำมัน ================= */
+const fnum=(v,d)=>v.toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d});
+const r2=v=>Math.round(v*100)/100;
+function renderFuel(){
+  const rs=F.filter(f=>f.d.startsWith(cur)).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
+  const t=rs.reduce((o,f)=>(o.a+=f.a,o.l+=f.l,o.la+=f.l>0?f.a:0,o),{a:0,l:0,la:0});
+  const inc=R.reduce((s,r)=>r.d.startsWith(cur)?s+(r.net||0):s,0),left=inc-t.a;   // รายได้สุทธิของเดือนเดียวกัน หักค่าน้ำมัน
+  $('fu-label').textContent=fm(cur);$('fu-mon').value=cur;
+  tw('fu-tot',t.a,bahtF);
+  $('fu-cnt').textContent=rs.length+' ครั้ง';
+  $('fu-lit').textContent=t.l?fnum(t.l,2)+' ลิตร':'-';
+  $('fu-avg').textContent=t.l?'฿'+money(t.la/t.l)+' /ลิตร':'-';
+  $('fu-net').textContent=(left<0?'−฿':'฿')+money(Math.abs(left));$('fu-net').classList.toggle('neg',left<0);
+  $('fu-rows').innerHTML=rs.map(f=>
+    `<tr><td>${fd(f.d)}${f.n?`<small>${esc(f.n)}</small>`:''}</td><td><b>${money(f.a)}</b></td><td>${f.l?fnum(f.l,2):'-'}</td><td>${f.l?money(f.a/f.l):'-'}</td><td>${f.o?f.o.toLocaleString('th-TH'):'-'}</td><td><button class="ib" data-a="e" data-id="${f.id}" aria-label="แก้ไข">${IE}</button><button class="ib dl" data-a="d" data-id="${f.id}" aria-label="ลบ">${ID}</button></td></tr>`
+  ).join('')||'<tr><td colspan="6" class="mut" style="text-align:center">ยังไม่มีบันทึกค่าน้ำมันในเดือนนี้ กรอกจำนวนเงินแล้วกดบันทึก</td></tr>';
+  $('fu-foot').innerHTML=rs.length?`<tr><td>รวม</td><td>${money(t.a)}</td><td>${t.l?fnum(t.l,2):'-'}</td><td colspan="3"></td></tr>`:'';
+}
+function fuPreview(){
+  const a=+$('fu-a').value,l=+$('fu-l').value,o=Math.floor(+$('fu-o').value)||0,p=[];
+  if(a>0&&l>0)p.push('ราคาเฉลี่ย ฿'+money(a/l)+'/ลิตร');
+  if(o>0){const prev=F.filter(f=>f.o>0&&f.o<o).reduce((m,f)=>Math.max(m,f.o),0);if(prev)p.push('วิ่งจากครั้งก่อน '+(o-prev).toLocaleString('th-TH')+' กม.')}
+  $('fu-pv').textContent=p.join(' · ');
+}
+$('fu-d').value=today();
+['fu-a','fu-l','fu-o'].forEach(i=>$(i).oninput=fuPreview);
+$('fu-pm').onclick=()=>shiftMonth(-1);
+$('fu-nm').onclick=()=>shiftMonth(1);
+$('fu-mon').onchange=e=>{if(e.target.value){cur=e.target.value;render()}};
+$('fu-mon').onclick=()=>{try{$('fu-mon').showPicker()}catch(_){}};
+$('fu-save').onclick=()=>{
+  const d=$('fu-d').value,a=+$('fu-a').value,l=+$('fu-l').value||0,o=Math.floor(+$('fu-o').value)||0;
+  if(!d)return toast('เลือกวันที่ก่อน');
+  if(!(a>0))return toast('กรอกจำนวนเงินค่าน้ำมัน');
+  if(a>1e6||l>1e4)return toast('ตัวเลขสูงผิดปกติ ตรวจสอบอีกครั้ง','err');
+  F.push({id:Date.now(),d,a:r2(a),l:r2(Math.max(0,l)),o:Math.max(0,o),n:$('fu-n').value.trim().slice(0,30)});persist();
+  cur=d.slice(0,7);['fu-a','fu-l','fu-o','fu-n'].forEach(i=>$(i).value='');fuPreview();render();toast('บันทึกค่าน้ำมันแล้ว','ok');
+};
+let fid=0;
+const delFuel=f=>ask(`ลบบันทึกค่าน้ำมันวันที่ ${fd(f.d)} จำนวน ฿${money(f.a)}?`,'ลบ',()=>{F=F.filter(x=>x.id!=f.id);persist();render();undo(()=>{if(!F.some(x=>x.id==f.id))F.push(f)})});
+$('fu-rows').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const f=F.find(x=>x.id==b.dataset.id);if(!f)return;
+  if(b.dataset.a==='e'){
+    fid=f.id;$('eu-d').value=f.d;$('eu-a').value=f.a;$('eu-l').value=f.l||'';$('eu-o').value=f.o||'';$('eu-n').value=f.n;
+    $('dFuel').showModal();
+  }else delFuel(f);
+};
+$('eu-save').onclick=()=>{
+  const d=$('eu-d').value,a=+$('eu-a').value,f=F.find(x=>x.id==fid);
+  if(!d||!(a>0))return toast('กรอกวันที่และจำนวนเงินให้ครบ');
+  if(a>1e6)return toast('ตัวเลขสูงผิดปกติ ตรวจสอบอีกครั้ง','err');
+  if(f){f.d=d;f.a=r2(a);f.l=Math.max(0,r2(+$('eu-l').value||0));f.o=Math.max(0,Math.floor(+$('eu-o').value)||0);f.n=$('eu-n').value.trim().slice(0,30);
+    persist();cur=d.slice(0,7);$('dFuel').close();render();toast('แก้ไขแล้ว','ok')}
+};
+$('eu-del').onclick=()=>{const f=F.find(x=>x.id==fid);$('dFuel').close();if(f)delFuel(f)};
 
 /* ================= การตั้งค่า (ร่าง → กดบันทึก → คำนวณใหม่ทันที) ================= */
 const chk=()=>{const d=JSON.stringify(D)!==JSON.stringify(S),b=$('ssave');b.disabled=!d;b.textContent=d?'บันทึกการตั้งค่า':'บันทึกแล้ว ✓';$('srst').hidden=!d};
@@ -809,6 +1115,7 @@ function drawRules(){
 }
 function drawMe(){
   const m=ME;if(!TOK||!m){$('me').innerHTML='';return}
+  $('acbtns').hidden=ADM;
   const nm=((m.first||'')+' '+(m.last||'')).trim()||m.user,ini=((m.first||m.user||'?')[0]+((m.last||'')[0]||'')).toUpperCase();
   $('me').innerHTML=`<div class="av">${esc(ini)}</div><div><b>${esc(nm)}</b><small>@${esc(m.user)} · ${esc(m.email||'ยังไม่ได้ระบุอีเมล')}</small></div>`;
 }
@@ -853,7 +1160,7 @@ $('ssave').onclick=()=>{
 };
 $('exp').onclick=()=>{
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify({S,R:core()})],{type:'application/json'}));
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({S,R:core(),F:fcore()})],{type:'application/json'}));
   a.download='rider7-backup-'+today()+'.json';a.click();
 };
 $('imp').onclick=()=>$('file').click();
@@ -862,7 +1169,7 @@ $('file').onchange=e=>{
   const fr=new FileReader();
   fr.onload=()=>{try{
     const x=JSON.parse(fr.result);if(!Array.isArray(x.R))throw 0;
-    ask('แทนที่ข้อมูลปัจจุบันด้วยไฟล์สำรอง?','แทนที่',()=>{S=normS(x.S||S);R=x.R.map(normR);persist(true);fillSet();render(true);toast('นำเข้าแล้ว','ok')})
+    ask('แทนที่ข้อมูลปัจจุบันด้วยไฟล์สำรอง?','แทนที่',()=>{S=normS(x.S||S);R=x.R.map(normR);if(Array.isArray(x.F))F=x.F.map(normF);persist(true);fillSet();render(true);toast('นำเข้าแล้ว','ok')})
   }catch(_){toast('ไฟล์ไม่ถูกต้อง','err')}};
   fr.readAsText(f);e.target.value='';
 };
@@ -874,7 +1181,7 @@ $('rfs').onclick=()=>pull(true);
 $('slo').onclick=()=>ask('ออกจากระบบ? ข้อมูลในเครื่องนี้จะถูกล้าง (ข้อมูลบนเซิร์ฟเวอร์ยังอยู่)','ออกจากระบบ',async()=>{
   try{if(UNS)await push(true);await call('POST','logout')}catch(e){}
   clearTimeout(pend);pend=0;
-  TOK='';ME=null;ADM=false;AL=[];AU=null;SL=null;SLID=null;SLD=null;if(!$('p-slip').hidden){$('p-slip').hidden=true;$('p-home').hidden=false;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.p==='home'))}SYNC=0;REV=-1;LAST=0;setUns(false);R=[];S=normS();
+  TOK='';ME=null;ADM=false;AL=[];AU=null;SL=null;SLID=null;SLD=null;if(!$('p-slip').hidden){$('p-slip').hidden=true;$('p-home').hidden=false;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.p==='home'))}SYNC=0;REV=-1;LAST=0;setUns(false);R=[];F=[];S=normS();
   try{['rider7tok','rider7me','rider7owner'].forEach(k=>localStorage.removeItem(k));cache()}catch(e){}
   showAuth();toast('✓ ออกจากระบบแล้ว','ok');
 });
@@ -1154,7 +1461,7 @@ function renderSlipDet(){
 
 $('gslip').onclick=()=>{
   document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
-  ['home','yr','set','adm','slip'].forEach(k=>$('p-'+k).hidden=k!=='slip');
+  ['home','yr','fuel','set','adm','slip'].forEach(k=>$('p-'+k).hidden=k!=='slip');
   SLID=null;renderSlips();loadSlips();window.scrollTo(0,0);
 };
 $('sl-df').onclick=e=>{
@@ -1251,7 +1558,7 @@ function showApp(){$('auth').hidden=true;$('app').hidden=false;intro();fillSet()
 function enter(j){
   TOK=j.token;ME=j.profile;ADM=!!j.admin;
   let own='';try{own=localStorage.getItem('rider7owner')||''}catch(e){}
-  if(own&&own.toLowerCase()!==ME.user.toLowerCase()){R=[];S=normS();setUns(false);cache()}   // คนละบัญชีกับข้อมูลในเครื่อง ล้างก่อน
+  if(own&&own.toLowerCase()!==ME.user.toLowerCase()){R=[];F=[];S=normS();setUns(false);cache()}   // คนละบัญชีกับข้อมูลในเครื่อง ล้างก่อน
   try{localStorage.setItem('rider7tok',TOK);localStorage.setItem('rider7me',JSON.stringify(ME));localStorage.setItem('rider7owner',ME.user)}catch(e){}
   REV=-1;SYNC=0;LAST=0;
   showApp();pull(false,true);
@@ -1265,8 +1572,80 @@ addEventListener('online',()=>pull(true));
 addEventListener('offline',()=>{SYNC=2;stat()});
 setInterval(()=>{   // ข้ามเที่ยงคืน: อัปเดตวันที่และสถานะ "จ่ายแล้ว/รอจ่าย" เอง
   const t=today();
-  if(t!==TD){const same=$('d').value===TD;TD=t;if(same)$('d').value=t;render()}
+  if(t!==TD){const same=$('d').value===TD,sameF=$('fu-d').value===TD;TD=t;if(same)$('d').value=t;if(sameF)$('fu-d').value=t;render()}
 },20000);
+
+/* ================= รีเฟรชเว็บไซต์ (โหลดหน้าใหม่) ================= */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let reloading=false;
+async function reloadSite(){
+  if(reloading)return;reloading=true;
+  toast('กำลังรีเฟรชเว็บไซต์…');
+  if(TOK){try{   // ส่งข้อมูลที่ยังค้างขึ้นเซิร์ฟเวอร์ก่อนโหลดหน้าใหม่
+    if(pend||(UNS&&!inflight))await Promise.race([push(true),sleep(4000)]);
+    for(let i=0;i<20&&inflight;i++)await sleep(200);
+  }catch(e){}}
+  try{await Promise.race([fetch(location.href.split('#')[0],{cache:'reload'}),sleep(3000)])}catch(e){}   // ให้เบราว์เซอร์ดึงไฟล์ใหม่จริง ไม่ใช้สำเนาเก่าในแคช
+  location.reload();
+}
+$('sre').onclick=reloadSite;
+(()=>{   // ดึงหน้าจอลงจากด้านบนสุดเพื่อรีเฟรช (มือถือ)
+  const el=$('ptr'),TH=90;let y0=0,dy=0,on=false;
+  const reset=()=>{on=false;dy=0;el.classList.remove('rdy');el.style.transition='transform .25s,opacity .25s';el.style.transform='translateY(-70px)';el.style.opacity=0};
+  addEventListener('touchstart',e=>{
+    on=false;dy=0;
+    if(reloading||e.touches.length!==1||window.scrollY>0||$('app').hidden||document.querySelector('dialog[open]'))return;
+    if(e.target.closest&&e.target.closest('.tw,input,select,textarea'))return;   // ตารางที่เลื่อนได้ / ช่องกรอก
+    y0=e.touches[0].clientY;on=true;el.style.transition='none';
+  },{passive:true});
+  addEventListener('touchmove',e=>{
+    if(!on)return;
+    dy=e.touches[0].clientY-y0;
+    if(dy<=0||window.scrollY>0){el.style.opacity=0;return}
+    const k=Math.min(dy,TH*1.4);
+    el.style.opacity=Math.min(1,dy/60);el.style.transform='translateY('+(k*.55-70)+'px)';
+    el.firstElementChild.style.transform='rotate('+(dy*3)+'deg)';
+    el.classList.toggle('rdy',dy>=TH);
+  },{passive:true});
+  addEventListener('touchend',()=>{
+    if(on&&dy>=TH&&window.scrollY<=0){el.classList.add('go');el.style.transition='transform .2s';el.style.transform='translateY(-6px)';on=false;reloadSite()}
+    else reset();
+  });
+  addEventListener('touchcancel',reset);
+})();
+
+/* ================= ตรวจการอัปเดตเว็บไซต์ (ทุก 1 นาที) ================= */
+const UP={fp:BOOT,sv:null,last:0,busy:false,key:'',dis:'',ok:false};
+async function checkUpdate(manual){
+  if(UP.busy)return;
+  if(!manual&&Date.now()-UP.last<20000)return;   // กันเรียกถี่เกินไปจากการสลับแท็บ/โฟกัส
+  UP.busy=true;
+  let ok=false,diff=false,fp='',sv='';
+  try{
+    const u=new URL(location.href);u.hash='';u.searchParams.set('_v',Date.now());
+    const [r,v]=await Promise.all([
+      fetch(u.href,{cache:'no-store',headers:{Accept:'text/html'}}),
+      fetch('api/version',{cache:'no-store'}).then(x=>x.ok?x.json():null).catch(()=>null)
+    ]);
+    if(r.ok&&/html/i.test(r.headers.get('content-type')||'')){
+      const t=await r.text();
+      if(t.length>1000&&/<script/i.test(t)){ok=true;fp=pageFp(new DOMParser().parseFromString(t,'text/html'));if(fp!==UP.fp)diff=true}
+    }
+    if(v&&v.server){sv=v.server;ok=true;if(UP.sv==null)UP.sv=sv;else if(UP.sv!==sv)diff=true}   // ตัวเซิร์ฟเวอร์ (server.py) ถูกอัปเดตด้วย
+  }catch(e){}
+  UP.busy=false;UP.last=Date.now();UP.ok=ok;
+  $('sup-st').textContent=ok?'ตรวจอัตโนมัติทุก 1 นาที · ตรวจล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour12:false}):'ตรวจอัปเดตไม่ได้ในขณะนี้ (เชื่อมต่อไม่ได้)';
+  if(diff){UP.key=fp+'|'+sv;if(manual)UP.dis='';if(UP.dis!==UP.key)$('upd').hidden=false}
+  else $('upd').hidden=true;
+  if(manual)toast(diff?'พบเวอร์ชันใหม่ กด “อัปเดตเลย” ได้เลย':ok?'✓ เว็บไซต์เป็นเวอร์ชันล่าสุดแล้ว':'ตรวจอัปเดตไม่ได้ ลองใหม่อีกครั้ง',diff||ok?'ok':'err');
+}
+$('upd-go').onclick=()=>{$('upd').hidden=true;reloadSite()};
+$('upd-lt').onclick=()=>{UP.dis=UP.key;$('upd').hidden=true};   // เลื่อนไว้ จะเตือนอีกเมื่อมีเวอร์ชันที่ใหม่กว่านี้
+$('sup').onclick=()=>checkUpdate(true);
+setInterval(()=>{if(!document.hidden)checkUpdate()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+addEventListener('online',()=>checkUpdate());
+setTimeout(checkUpdate,4000);   // ตรวจครั้งแรกหลังเปิดหน้า (จับกรณีเปิดจากแคชเก่า)
 
 /* ================= เริ่มต้น ================= */
 if(TOK){showApp();pull(false,true)}else showAuth();
